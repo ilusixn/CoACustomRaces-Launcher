@@ -37,6 +37,21 @@ test('bot races keep at least one race and always exclude Test Race', async t =>
   await assert.rejects(coa.setBotRaces(root, [], [1]), /at least one race/);
 });
 
+test('single-sex races get a gender line for bots, other fields kept', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'coa-gender-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const dir = path.join(root, 'Core/configs/modules');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, 'playerbots.conf'), '# AiPlayerbot.BotRace.85 = "x"\nAiPlayerbot.BotRace.56 = "bots=1 gender=male side=horde"\n');
+  const coa = new CoaCustom({ fetchImpl: null, notify: () => {} });
+  await coa.setBotGenders(root, parseRaces('| 56 | Harpy | Horde | c | Female only. V2.0.7 |\n| 126 | Tortollan | Alliance | c | New in V2.0.7. Male only |\n| 20/29 | Pandaren | Both | c |  |\n'));
+  const text = await fs.readFile(path.join(dir, 'playerbots.conf'), 'utf8');
+  assert.match(text, /^AiPlayerbot\.BotRace\.56 = "bots=1 side=horde gender=female"$/m);
+  assert.match(text, /^AiPlayerbot\.BotRace\.126 = "gender=male"$/m);
+  assert.doesNotMatch(text, /BotRace\.20/);
+  assert.match(text, /^# AiPlayerbot\.BotRace\.85 = "x"$/m);
+});
+
 test('race list parses single ids and Alliance/Horde pairs', () => {
   const rows = parseRaces('| Id | Race | Side | Credit | Notes |\n|---|---|---|---|---|\n| 20/29 | Pandaren | Both | Eunoia |  |\n| 105 | Gilgoblin | Horde | ilusixn | new |\n');
   assert.deepEqual(rows.map(r => [r.ids, r.name]), [[[20, 29], 'Pandaren'], [[105], 'Gilgoblin']]);

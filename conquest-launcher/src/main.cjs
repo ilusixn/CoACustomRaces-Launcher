@@ -865,9 +865,12 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
   handle('coa:bot-races', async () => coa.botRaces(await requireServer()));
   handle('coa:set-bot-races', async allowed => {
     if (!Array.isArray(allowed) || !allowed.every(Number.isInteger)) throw new Error('Invalid race list.');
-    const known = [...new Set((await coa.races()).flatMap(race => race.ids))];
+    const races = await coa.races();
+    const known = [...new Set(races.flatMap(race => race.ids))];
     const root = await requireServer();
-    return coa.setBotRaces(root, allowed.filter(id => known.includes(id)), known, await coa.serverRaceIds(root));
+    const result = await coa.setBotRaces(root, allowed.filter(id => known.includes(id)), known, await coa.serverRaceIds(root));
+    await coa.setBotGenders(root, races);
+    return result;
   });
   handle('coa:set-realm', async (mode, address, hostingChoice) => {
     if (!['local', 'lan', 'hamachi', 'tailscale', 'custom'].includes(mode)) throw new Error('Unknown realm mode.');

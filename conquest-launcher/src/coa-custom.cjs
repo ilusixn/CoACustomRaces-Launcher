@@ -949,6 +949,18 @@ class CoaCustom {
     await this.setConf(root, 'coa_custom_races.conf', 'CoACustomRaces.BotsEnable', [...allow].some(id => id > 11) ? 1 : 0);
     return { excluded };
   }
+
+  // Races RACES.md marks "Male only" / "Female only" get bots of that sex only (gender= on their AiPlayerbot.BotRace line;
+  // the line's other fields are kept). Without it a bot can be made with the sex the race has no model for.
+  async setBotGenders(root, races) {
+    for (const race of races) {
+      const sex = (race.notes || '').match(/\b(male|female) only\b/i)?.[1]?.toLowerCase();
+      if (!sex) continue;
+      const key = `AiPlayerbot.BotRace.${race.ids.join('/')}`;
+      const fields = (await this.readConf(root, 'playerbots.conf', key) || '').split(/\s+/).filter(f => f && !f.startsWith('gender='));
+      await this.setConf(root, 'playerbots.conf', key, `"${[...fields, `gender=${sex}`].join(' ')}"`);
+    }
+  }
 }
 
 // shortcut: Saberon id is hard-coded (moved 84->97 for Alliance rep); read it from RACES.md if it moves again.
