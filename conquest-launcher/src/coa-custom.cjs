@@ -239,7 +239,7 @@ class CoaCustom {
       child.on('error', reject);
       // tolerant (re-running a release's SQL): rows/tables/columns that already exist are expected, anything else is a real error
       child.on('close', code => {
-        const real = err.split('\n').filter(l => /ERROR [0-9]+/.test(l) && !(tolerant && /ERROR (1062|1050|1060|1061|1068) /.test(l)));
+        const real = err.split('\n').filter(l => /ERROR [0-9]+/.test(l) && !(tolerant && /ERROR (1062|1050|1060|1061|1068|1091|1826) /.test(l)));
         if (code === 0 || (tolerant && !real.length)) resolve(out);
         else reject(new Error(`Database error: ${(tolerant ? real.join(' ') : err).trim().slice(0, 300)}`));
       });
@@ -532,8 +532,9 @@ class CoaCustom {
       let applied = 0;
       try {
         const rows = await this.ledger(root);
-        const stuck = [...rows].find(([, status]) => status === 'running' || status === 'failed');
-        if (stuck) throw new Error(`Database update ${stuck[0]} failed earlier. Restore a backup (CoA Server Manager can) before updating again.`);
+        // 'running' = cut off mid-way (unknown state): needs the backup. 'failed' = mysql stopped at an error: it is simply tried again.
+        const stuck = [...rows].find(([, status]) => status === 'running');
+        if (stuck) throw new Error(`Database update ${stuck[0]} was interrupted earlier. Restore a backup (CoA Server Manager can) before updating again.`);
         // No history at all: the database already holds everything up to the installed version, so record the
         // updates as present instead of replaying them (same as the Manager's baseline).
         const fresh = rows.size === 0;
@@ -545,7 +546,8 @@ class CoaCustom {
           const digest = crypto.createHash('sha256').update(await fsp.readFile(file)).digest('hex');
           if (digest !== m.sha256.toLowerCase()) throw new Error(`Database update ${m.id} is damaged.`);
           await this.recordMigration(root, m, 'running');
-          try { await this.sqlFile(root, SCHEMA[m.db], file); }
+          // tolerant: a table/column/key the server already has (e.g. added by an older update) is not an error
+          try { await this.sqlFile(root, SCHEMA[m.db], file, true); }
           catch (error) { await this.recordMigration(root, m, 'failed').catch(() => {}); throw new Error(`Database update ${m.id} failed: ${error.message}`); }
           await this.recordMigration(root, m, 'applied');
           applied++;
