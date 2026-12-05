@@ -37,6 +37,10 @@ function parseRaces(markdown) {
   return rows;
 }
 
+// The chosen server folder no longer holds a server (emptied or deleted outside the launcher). A drive that is not
+// plugged in does not count: its server may come back.
+function serverGone(root) { return !!root && fs.existsSync(path.parse(path.resolve(root)).root) && !fs.existsSync(path.join(root, 'Scripts/manage.py')); }
+
 function hostnameOk(value) { return typeof value === 'string' && /^[a-zA-Z0-9.-]{1,253}$/.test(value); }
 
 // Tailscale CGNAT is 100.64.0.0/10 (100.64.x.x through 100.127.x.x).
@@ -968,4 +972,4 @@ class CoaCustom {
 // shortcut: Saberon id is hard-coded (moved 84->97 for Alliance rep); read it from RACES.md if it moves again.
 const SABERON_IDS = [97];
 
-module.exports = { CoaCustom, networkAddresses, hostnameOk, isTailscaleAddress, hostsHere, parseRaces, SOURCES };
+module.exports = { CoaCustom, serverGone, networkAddresses, hostnameOk, isTailscaleAddress, hostsHere, parseRaces, SOURCES };

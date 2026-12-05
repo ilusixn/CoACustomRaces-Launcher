@@ -19,7 +19,7 @@ const { Portal } = require('./portal.cjs');
 const { GameCredentials } = require('./game-credentials.cjs');
 const { requireGameClosed, isGameRunning, configureRealm } = require('./game-safety.cjs');
 const { createLauncherUpdates } = require('./launcher-updates.cjs');
-const { CoaCustom, networkAddresses, hostnameOk, hostsHere } = require('./coa-custom.cjs');
+const { CoaCustom, serverGone, networkAddresses, hostnameOk, hostsHere } = require('./coa-custom.cjs');
 const { ServerTools } = require('./server-tools.cjs');
 const netcheck = require('./network-check.cjs');
 const { SquidDashboard } = require('./squid-dashboard.cjs');
@@ -146,6 +146,12 @@ function handle(name, action) {
     }
     catch (error) { return { ok: false, error: error.message || 'The request could not be completed.' }; }
   });
+}
+
+// A server folder emptied or deleted outside the launcher is forgotten, so Home offers Create server again
+// (otherwise it shows as 'Created from another server build' with Reinstall disabled).
+async function forgetGoneServer() {
+  if (serverGone(settings?.serverPath)) await persist({ ...settings, serverPath: '', versions: { ...settings.versions, server: '' } });
 }
 
 function persist(next) {
@@ -459,7 +465,7 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
     window = null;
   });
 
-  handle('launcher:bootstrap', async () => ({ config, settings, client: await clientInfo(), version: app.getVersion(), clientProgress: clientUpdater.status, launcherUpdate: launcherUpdates.status }));
+  handle('launcher:bootstrap', async () => (await forgetGoneServer(), { config, settings, client: await clientInfo(), version: app.getVersion(), clientProgress: clientUpdater.status, launcherUpdate: launcherUpdates.status }));
   handle('launcher:taskbar-badge', count => updateTaskbarBadge(count));
   handle('launcher:legal-notices', async () => {
     const directory = app.isPackaged ? path.join(publicRoot, 'licenses') : path.resolve(__dirname, '../..');
@@ -735,7 +741,7 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
     return result;
   });
   // ---- updates, connected to each repository's latest GitHub release ----
-  handle('coa:updates', async () => ({ installed: settings.versions, latest: await coa.latestVersions(), modules: settings.modules, server: settings.serverPath, serverRepo: coa.sources.server, foreignServer: coa.foreignServer(settings.serverPath), own: !!settings.serverPath && coa.isOwnServer(settings.serverPath) }));
+  handle('coa:updates', async () => (await forgetGoneServer(), { installed: settings.versions, latest: await coa.latestVersions(), modules: settings.modules, server: settings.serverPath, serverRepo: coa.sources.server, foreignServer: coa.foreignServer(settings.serverPath), own: !!settings.serverPath && coa.isOwnServer(settings.serverPath) }));
   handle('coa:update-server', async () => {
     const result = await coa.updateServer(await requireServer(), settings.versions.server);
     await persist({ ...settings, versions: { ...settings.versions, server: result.version } });

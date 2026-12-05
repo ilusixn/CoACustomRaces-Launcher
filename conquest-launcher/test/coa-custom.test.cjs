@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { CoaCustom, hostnameOk, networkAddresses, isTailscaleAddress, hostsHere, parseRaces } = require('../src/coa-custom.cjs');
+const { CoaCustom, serverGone, hostnameOk, networkAddresses, isTailscaleAddress, hostsHere, parseRaces } = require('../src/coa-custom.cjs');
 const { sanitize } = require('../src/settings.cjs');
 
 test('module switches replace an existing key, add a missing one and create the file from .dist', async t => {
@@ -50,6 +50,17 @@ test('single-sex races get a gender line for bots, other fields kept', async t =
   assert.match(text, /^AiPlayerbot\.BotRace\.126 = "gender=male"$/m);
   assert.doesNotMatch(text, /BotRace\.20/);
   assert.match(text, /^# AiPlayerbot\.BotRace\.85 = "x"$/m);
+});
+
+test('an emptied server folder counts as gone, a real one or an unplugged drive does not', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'coa-gone-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  assert.equal(serverGone(root), true);                                   // empty folder
+  assert.equal(serverGone(path.join(root, 'deleted')), true);             // folder deleted
+  await fs.mkdir(path.join(root, 'Scripts')); await fs.writeFile(path.join(root, 'Scripts/manage.py'), '');
+  assert.equal(serverGone(root), false);                                  // a server
+  assert.equal(serverGone(''), false);
+  assert.equal(serverGone('Q:\NoSuchDrive\Server'), process.platform !== 'win32' ? true : false);
 });
 
 test('race list parses single ids and Alliance/Horde pairs', () => {
