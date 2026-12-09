@@ -205,6 +205,7 @@ async function performClientUpdate(force = false) {
   }
 }
 pendingUpdate = async function (force = false) {
+  if (state.config.clientUpdates === false) { closeModal(); toast(t('The CoA client download service is closed. Choose the CoA client you already have.')); return; }
   state.forceRepair = force;
   if (!state.client.path) { showInstall(); return; }
   closeModal();
@@ -278,6 +279,7 @@ actions['launcher-install'] = () => api.installLauncherUpdate();
 actions.play = async () => {
   if (state.playPending || state.clientUpdatePending || clientBusy()) return;
   if (state.client.running) { toast(t('Your game is already running.')); return; }
+  if (!state.client.installed && state.config.clientUpdates === false) { toast(t('The CoA client download service is closed. Choose the CoA client you already have.')); await chooseClient(); return; }
   if (!state.client.installed && state.clientProgress.phase !== 'paused') { showInstall(); return; }
   state.playPending = true;
   updateControls();

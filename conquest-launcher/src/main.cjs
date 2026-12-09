@@ -479,13 +479,14 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
   handle('launcher:launcher-install', () => launcherUpdates.install());
   handle('launcher:choose-install', chooseClientFolder);
   handle('launcher:client-check', async force => {
-    if (config.localDownloadDemo) return { needsUpdate: false };
+    if (config.localDownloadDemo || config.clientUpdates === false) return { needsUpdate: false };
     await requireIdleClient();
     if (settings.installPath) await probeClientFolder(settings.installPath);
     return clientUpdater.check(settings.installPath, force === true);
   });
   handle('launcher:client-update', async force => {
     if (config.localDownloadDemo) throw new Error('Real client updates are disabled during the local download demo.');
+    if (config.clientUpdates === false) throw new Error('The CoA client download service is closed. Choose the CoA client you already have.');
     await requireIdleClient();
     if (settings.installPath) await probeClientFolder(settings.installPath);
     try { await clientUpdater.update(settings.installPath, force === true, true); }
@@ -538,7 +539,7 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
     if (!config.localDownloadDemo) {
       await probeClientFolder(info.path);
       // Auto update off: play the installed version even when a newer release exists.
-      if (settings.autoUpdate !== false) {
+      if (config.clientUpdates !== false && settings.autoUpdate !== false) {
         const release = await clientUpdater.check(info.path, false, true);
         if (release.needsUpdate) return { running: false, needsUpdate: true };
       }
@@ -699,6 +700,7 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
   app.on('before-quit', () => dashboard.stopSync());
   const dashboardInfo = async () => ({ ...(await dashboard.info(await requireServer())), newest: await dashboard.newestTag() });
   handle('coa:network', () => networkAddresses());
+  if (settings.serverPath) coa.allowRemoteClients(settings.serverPath);
   handle('coa:create-server', async () => {
     const result = await dialog.showOpenDialog(window, { title: nativeText('Choose an EMPTY folder for your server (about 15 GB)'), properties: ['openDirectory', 'createDirectory'] });
     if (result.canceled || !result.filePaths[0]) return null;

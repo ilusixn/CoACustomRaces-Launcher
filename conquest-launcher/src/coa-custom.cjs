@@ -254,12 +254,17 @@ class CoaCustom {
 
   sqlFile(root, schema, file, tolerant = false) { return this.sql(root, '', { schema, file, tolerant }); }
 
+  // Without this a remote CoA client is treated as a stock one: non-GMs are kicked for fast pings, GMs drop at world entry.
+  // Harmless on a local-only server, which does not listen to other PCs at all.
+  async allowRemoteClients(root) { await this.setConf(root, 'coa.conf', 'CoA.AllowRemoteClients', 1).catch(() => {}); }
+
   async startServer(root, realmAddress) {
     return this.exclusive(async () => {
       this.emit('server', 'Starting the server (first start can take several minutes)…');
       await this.disableCompanions(root);
       // The package listens on 127.0.0.1 only. Friends can reach the server only when the login and world servers listen on every address.
       await this.setBind(root, !!realmAddress && realmAddress !== '127.0.0.1');
+      await this.allowRemoteClients(root);
       await this.manage(root, 'start-all');
       // start-all resets the realm address to 127.0.0.1; put the chosen one back (authserver re-reads it within seconds).
       if (realmAddress && realmAddress !== '127.0.0.1') await this.setRealmAddress(root, realmAddress);

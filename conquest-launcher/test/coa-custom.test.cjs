@@ -216,3 +216,15 @@ test('own servers get the races server half once per tag and never a replacement
   const src = require('node:fs').readFileSync(require.resolve('../src/coa-custom.cjs'), 'utf8');
   assert.match(src, /if \(!own\) await this\.updateRacesCore/);
 });
+
+test('every server start lets remote CoA clients in', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'coa-host-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, 'Core/configs/modules'), { recursive: true });
+  const conf = path.join(root, 'Core/configs/modules/coa.conf');
+  await fs.writeFile(conf, 'CoA.AllowRemoteClients = 0\n');
+  const coa = new CoaCustom({ fetchImpl: async () => { throw new Error('offline'); }, notify: () => {} });
+  coa.manage = async () => ''; coa.setRealmAddress = async () => {};
+  await coa.startServer(root, '192.168.1.20');
+  assert.match(await fs.readFile(conf, 'utf8'), /AllowRemoteClients = 1/);
+});

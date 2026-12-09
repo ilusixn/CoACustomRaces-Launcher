@@ -27,6 +27,7 @@
     "repository": "ilusixn/CustomRacesCoa",
     "submitUrl": ""
   },
+  "clientUpdates": false,
   "manifestUrl": "https://launcher-api.coa-development.org/downloads/client/latest.json",
   "newsUrl": "",
   "launcherUpdateUrl": "https://github.com/ilusixn/CoACustomRaces-Launcher/releases/latest",
