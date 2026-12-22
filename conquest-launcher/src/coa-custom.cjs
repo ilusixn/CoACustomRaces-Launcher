@@ -214,6 +214,18 @@ class CoaCustom {
     await fsp.writeFile(target, line.test(text) ? text.replace(line, `${key} = ${value}`) : `${text.trimEnd()}\n${key} = ${value}\n`);
   }
 
+  // Turns the server's custom race switch on; a server without the races module is left alone.
+  async enableRaces(root) {
+    if (await this.racesOn(root) === false) await this.setConf(root, 'coa_custom_races.conf', 'CoACustomRaces.Enable', 1);
+  }
+
+  // true or false = the switch; null = this server has no races module.
+  async racesOn(root) {
+    const base = path.join(root, 'Core/configs/modules/coa_custom_races.conf');
+    if (!fs.existsSync(base) && !fs.existsSync(base + '.dist')) return null;
+    return (await this.readConf(root, 'coa_custom_races.conf', 'CoACustomRaces.Enable')) === '1';
+  }
+
   manage(root, verb) {
     const python = path.join(root, 'Runtime/python/python.exe');
     const script = path.join(root, 'Scripts/manage.py');
@@ -872,6 +884,8 @@ class CoaCustom {
       for (const [rel, label] of parts) add('Server', label, await exists(path.join(serverPath, rel)), rel, 'Repair by updating the server (Updates page) or recreating it.');
       const conf = async f => (await exists(path.join(serverPath, 'Core/configs/modules', f)));
       add('Server', 'Module settings', (await conf('playerbots.conf')) && (await conf('coa_custom_races.conf')), 'playerbots.conf and coa_custom_races.conf', 'Apply modules recreates them.');
+      const on = await this.racesOn(serverPath);
+      if (on !== null) add('Server', 'Custom races switch', on || (modules?.races ? false : 'warn'), on ? 'Custom races can be created on this server.' : 'Off: the game answers "You do not have access to character creation" for every custom race.', 'Apply modules, tick CoA Custom Races, then Stop and Start the server.');
       const space = await free(serverPath);
       if (space !== null) add('Server', 'Free disk space', space > 3 * 2 ** 30 ? true : 'warn', `${gb(space)} free on the server drive.`, 'Free some space before updating.');
       let ports = { mysqlPort: 3306, authPort: 3724, worldPort: 8085 };
@@ -895,8 +909,6 @@ class CoaCustom {
     }
     const github = await this.fetch('https://api.github.com/rate_limit').then(r => r.ok, () => false);
     add('Network', 'GitHub (updates)', github, github ? 'Reachable.' : 'Cannot reach GitHub; updates and downloads will fail.', 'Check your internet connection or firewall.');
-    const coaService = await this.fetch('https://launcher-api.coa-development.org/downloads/client/latest.json').then(r => r.ok, () => false);
-    add('Network', 'CoA client service', coaService, coaService ? 'Reachable.' : 'Cannot reach the client download service.', 'Check your internet connection; try again later.');
     out.push(...extra);
     return out;
   }

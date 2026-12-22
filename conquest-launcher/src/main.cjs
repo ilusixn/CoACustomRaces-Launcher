@@ -524,7 +524,7 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
       throw new Error('That folder has no Ascension.exe. Choose the CoA client you already have.');
     }
     const tag = await mutateClient(() => coa.patchClient(chosen.path));
-    await persist({ ...settings, versions: { ...settings.versions, races: tag }, customOwned: ['Data/patch-T.MPQ', 'Data/patch-ZG.MPQ'] });
+    await persist({ ...settings, modules: { ...settings.modules, races: true }, versions: { ...settings.versions, races: tag }, customOwned: ['Data/patch-T.MPQ', 'Data/patch-ZG.MPQ'] });
     return { client: await clientInfo(), races: tag };
   });
   handle('launcher:client-info', clientInfo);
@@ -725,6 +725,8 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
   });
   handle('coa:start-server', async () => {
     const root = await requireServer();
+    // The switch is only written by Apply modules otherwise: a created or located server refused every custom race.
+    if (settings.modules?.races) await coa.enableRaces(root);
     await coa.startServer(root, realmAddress());
     serverStartedAt = Date.now();
     // The dashboard runs only while the server runs; a failure here must not fail the server start.
@@ -756,7 +758,7 @@ session.defaultSession.webRequest.onBeforeSendHeaders(
     if (!info.installed) throw new Error('Download or locate the game client first.');
     writableClient(info.path); await requireGameClosed(info.path);
     const result = await mutateClient(() => coa.applyModules({ clientPath: info.path, serverPath: key === 'races' ? settings.serverPath : '', only: key }));
-    await persist({ ...settings, customOwned: result.owned || settings.customOwned, versions: { ...settings.versions, ...result.versions } });
+    await persist({ ...settings, modules: { ...settings.modules, ...(key === 'races' && { races: true }) }, customOwned: result.owned || settings.customOwned, versions: { ...settings.versions, ...result.versions } });
     return result;
   });
   // ---- backups and troubleshooting ----

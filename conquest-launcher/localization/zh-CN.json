@@ -1252,5 +1252,8 @@
   "For now you need your own CoA client. Fetch it from here:": "目前您需要自己的 CoA 客户端。请从这里获取：",
   "Download the CoA client": "下载 CoA 客户端",
   "Starts the official installer download.": "开始下载官方安装程序。",
-  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "您自己的服务器：种族模块会更新其 DBC 文件、地图和数据库。服务器程序本身只会随新的服务器镜像更改。"
+  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "您自己的服务器：种族模块会更新其 DBC 文件、地图和数据库。服务器程序本身只会随新的服务器镜像更改。",
+  "Fixed \"You do not have access to character creation on this realm\": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.": "修复“You do not have access to character creation on this realm”：现在点击启动时，服务器会自动开启自定义种族。更新后请停止并重新启动一次服务器。",
+  "Troubleshoot now shows whether custom races are on or off on your server.": "故障排查现在会显示服务器上的自定义种族是开启还是关闭。",
+  "Live bots: the page works again when a character name has accented letters.": "实时机器人：角色名包含带重音的字母时，页面现在可以正常显示。"
 }

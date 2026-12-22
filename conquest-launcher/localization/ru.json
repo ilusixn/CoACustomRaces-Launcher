@@ -1252,5 +1252,8 @@
   "For now you need your own CoA client. Fetch it from here:": "Пока вам нужен собственный клиент CoA. Скачайте его здесь:",
   "Download the CoA client": "Скачать клиент CoA",
   "Starts the official installer download.": "Запускает загрузку официального установщика.",
-  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Ваш собственный сервер: «Расы» обновляют DBC-файлы, карты и базу данных. Сама программа сервера меняется только с новым образом сервера."
+  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Ваш собственный сервер: «Расы» обновляют DBC-файлы, карты и базу данных. Сама программа сервера меняется только с новым образом сервера.",
+  "Fixed \"You do not have access to character creation on this realm\": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.": "Исправлена ошибка «You do not have access to character creation on this realm»: теперь сервер включает дополнительные расы при нажатии «Запустить». После обновления один раз остановите и запустите сервер.",
+  "Troubleshoot now shows whether custom races are on or off on your server.": "Диагностика теперь показывает, включены ли дополнительные расы на вашем сервере.",
+  "Live bots: the page works again when a character name has accented letters.": "Боты в реальном времени: страница снова работает, если в имени персонажа есть буквы с диакритикой."
 }

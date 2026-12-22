@@ -1252,5 +1252,8 @@
   "For now you need your own CoA client. Fetch it from here:": "Pour l’instant, vous avez besoin de votre propre client CoA. Récupérez-le ici :",
   "Download the CoA client": "Télécharger le client CoA",
   "Starts the official installer download.": "Lance le téléchargement de l’installateur officiel.",
-  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Votre propre serveur : Races met à jour ses fichiers DBC, cartes et base de données. Le programme serveur ne change qu’avec une nouvelle image de serveur."
+  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Votre propre serveur : Races met à jour ses fichiers DBC, cartes et base de données. Le programme serveur ne change qu’avec une nouvelle image de serveur.",
+  "Fixed \"You do not have access to character creation on this realm\": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.": "Corrigé « You do not have access to character creation on this realm » : le serveur active désormais les races personnalisées quand vous cliquez sur Démarrer. Arrêtez puis redémarrez votre serveur une fois après la mise à jour.",
+  "Troubleshoot now shows whether custom races are on or off on your server.": "Le dépannage indique maintenant si les races personnalisées sont activées ou non sur votre serveur.",
+  "Live bots: the page works again when a character name has accented letters.": "Bots en direct : la page fonctionne de nouveau quand un nom de personnage contient des accents."
 }

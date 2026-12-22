@@ -228,3 +228,19 @@ test('every server start lets remote CoA clients in', async t => {
   await coa.startServer(root, '192.168.1.20');
   assert.match(await fs.readFile(conf, 'utf8'), /AllowRemoteClients = 1/);
 });
+
+test('the races switch follows the launcher: off becomes on, a server without the module is left alone', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'coa-races-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const dir = path.join(root, 'Core/configs/modules'); const conf = path.join(dir, 'coa_custom_races.conf');
+  const coa = new CoaCustom({ fetchImpl: null, notify: () => {} });
+  assert.equal(await coa.racesOn(root), null);
+  await coa.enableRaces(root);
+  await assert.rejects(fs.stat(conf));
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(conf + '.dist', '# default\nCoACustomRaces.Enable = 0\nCoACustomRaces.BotsEnable = 0\n');
+  assert.equal(await coa.racesOn(root), false);
+  await coa.enableRaces(root);
+  assert.equal(await coa.racesOn(root), true);
+  assert.match(await fs.readFile(conf, 'utf8'), /BotsEnable = 0/);
+});

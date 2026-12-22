@@ -1253,7 +1253,10 @@ launcherI18n.register("fr", "Français", {
   "For now you need your own CoA client. Fetch it from here:": "Pour l’instant, vous avez besoin de votre propre client CoA. Récupérez-le ici :",
   "Download the CoA client": "Télécharger le client CoA",
   "Starts the official installer download.": "Lance le téléchargement de l’installateur officiel.",
-  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Votre propre serveur : Races met à jour ses fichiers DBC, cartes et base de données. Le programme serveur ne change qu’avec une nouvelle image de serveur."
+  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Votre propre serveur : Races met à jour ses fichiers DBC, cartes et base de données. Le programme serveur ne change qu’avec une nouvelle image de serveur.",
+  "Fixed \"You do not have access to character creation on this realm\": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.": "Corrigé « You do not have access to character creation on this realm » : le serveur active désormais les races personnalisées quand vous cliquez sur Démarrer. Arrêtez puis redémarrez votre serveur une fois après la mise à jour.",
+  "Troubleshoot now shows whether custom races are on or off on your server.": "Le dépannage indique maintenant si les races personnalisées sont activées ou non sur votre serveur.",
+  "Live bots: the page works again when a character name has accented letters.": "Bots en direct : la page fonctionne de nouveau quand un nom de personnage contient des accents."
 }, true);
 launcherI18n.register("es-ES", "Español", {
   "Clear cache before launching": "Borrar caché antes de iniciar",
@@ -2509,7 +2512,10 @@ launcherI18n.register("es-ES", "Español", {
   "For now you need your own CoA client. Fetch it from here:": "Por ahora necesitas tu propio cliente de CoA. Consíguelo aquí:",
   "Download the CoA client": "Descargar el cliente de CoA",
   "Starts the official installer download.": "Inicia la descarga del instalador oficial.",
-  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Tu propio servidor: Razas actualiza sus archivos DBC, mapas y base de datos. El programa del servidor solo cambia con una nueva imagen de servidor."
+  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Tu propio servidor: Razas actualiza sus archivos DBC, mapas y base de datos. El programa del servidor solo cambia con una nueva imagen de servidor.",
+  "Fixed \"You do not have access to character creation on this realm\": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.": "Corregido «You do not have access to character creation on this realm»: el servidor ahora activa las razas personalizadas al pulsar Iniciar. Detén e inicia tu servidor una vez después de actualizar.",
+  "Troubleshoot now shows whether custom races are on or off on your server.": "El diagnóstico ahora muestra si las razas personalizadas están activadas o no en tu servidor.",
+  "Live bots: the page works again when a character name has accented letters.": "Bots en vivo: la página vuelve a funcionar cuando un nombre de personaje lleva acentos."
 }, true);
 launcherI18n.register("ru", "Русский", {
   "Clear cache before launching": "Очищать кэш перед запуском",
@@ -3765,7 +3771,10 @@ launcherI18n.register("ru", "Русский", {
   "For now you need your own CoA client. Fetch it from here:": "Пока вам нужен собственный клиент CoA. Скачайте его здесь:",
   "Download the CoA client": "Скачать клиент CoA",
   "Starts the official installer download.": "Запускает загрузку официального установщика.",
-  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Ваш собственный сервер: «Расы» обновляют DBC-файлы, карты и базу данных. Сама программа сервера меняется только с новым образом сервера."
+  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "Ваш собственный сервер: «Расы» обновляют DBC-файлы, карты и базу данных. Сама программа сервера меняется только с новым образом сервера.",
+  "Fixed \"You do not have access to character creation on this realm\": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.": "Исправлена ошибка «You do not have access to character creation on this realm»: теперь сервер включает дополнительные расы при нажатии «Запустить». После обновления один раз остановите и запустите сервер.",
+  "Troubleshoot now shows whether custom races are on or off on your server.": "Диагностика теперь показывает, включены ли дополнительные расы на вашем сервере.",
+  "Live bots: the page works again when a character name has accented letters.": "Боты в реальном времени: страница снова работает, если в имени персонажа есть буквы с диакритикой."
 }, true);
 launcherI18n.register("zh-CN", "简体中文", {
   "Clear cache before launching": "启动前清除缓存",
@@ -5021,5 +5030,8 @@ launcherI18n.register("zh-CN", "简体中文", {
   "For now you need your own CoA client. Fetch it from here:": "目前您需要自己的 CoA 客户端。请从这里获取：",
   "Download the CoA client": "下载 CoA 客户端",
   "Starts the official installer download.": "开始下载官方安装程序。",
-  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "您自己的服务器：种族模块会更新其 DBC 文件、地图和数据库。服务器程序本身只会随新的服务器镜像更改。"
+  "Your own server: Races updates its DBC files, maps and database. The server program itself only changes with a new server image.": "您自己的服务器：种族模块会更新其 DBC 文件、地图和数据库。服务器程序本身只会随新的服务器镜像更改。",
+  "Fixed \"You do not have access to character creation on this realm\": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.": "修复“You do not have access to character creation on this realm”：现在点击启动时，服务器会自动开启自定义种族。更新后请停止并重新启动一次服务器。",
+  "Troubleshoot now shows whether custom races are on or off on your server.": "故障排查现在会显示服务器上的自定义种族是开启还是关闭。",
+  "Live bots: the page works again when a character name has accented letters.": "实时机器人：角色名包含带重音的字母时，页面现在可以正常显示。"
 }, true);

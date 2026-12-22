@@ -69,6 +69,11 @@ async function showLegalNotices() {
 }
 
 const changelogEntries = [
+  { version: '1.1.1', items: [
+    'Fixed "You do not have access to character creation on this realm": the server now gets the Custom Races switch turned on when you press Start. Stop and start your server once after updating.',
+    'Troubleshoot now shows whether custom races are on or off on your server.',
+    'Live bots: the page works again when a character name has accented letters.'
+  ] },
   { version: '1.1.0', items: [
     'Fixed friends being disconnected on character select or while entering the world on a server you host. Stop and start your server once after updating.',
     'The old live client update service is closed: the launcher no longer contacts it, so the error 525 messages are gone.'
@@ -1277,6 +1282,7 @@ const actions = {
     if (!result) { state.coaStatus = ''; return; }
     state.client = result.client;
     state.settings.installPath = result.client.path;
+    state.settings.modules = { ...state.settings.modules, races: true };
     state.settings.versions = { ...state.settings.versions, races: result.races };
     state.coaStatus = lt`Custom Races ${result.races} installed on your client.`;
     closeModal();
