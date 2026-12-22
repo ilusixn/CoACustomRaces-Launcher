@@ -42,6 +42,19 @@ test('configure writes dashboard.json from the server and switches the live stat
   assert.equal((await dash.configure(root)).length, 0); // already set: nothing to say, nothing rewritten
 });
 
+test('the dashboard asks the database for UTF-8 on the server\'s port, and its settings hold no password', async t => {
+  const root = await server(t);
+  await fs.mkdir(path.join(root, 'Settings'));
+  await fs.writeFile(path.join(root, 'Settings/repack.json'), '{"mysqlPort":3311}');
+  await fs.writeFile(path.join(root, 'Settings/database.json'), '{"rootPassword":"not-for-the-file"}');
+  const dash = new SquidDashboard({ coa: new CoaCustom({ fetchImpl: null, notify() {} }) });
+  await fs.mkdir(dash.dir(root), { recursive: true });
+  await dash.configure(root);
+  const text = await fs.readFile(path.join(dash.dir(root), 'dashboard.json'), 'utf8');
+  assert.deepEqual(JSON.parse(text).mysqlArgs, ['--host=127.0.0.1', '--port=3311', '-uroot', '--default-character-set=utf8mb4']);
+  assert.doesNotMatch(text, /not-for-the-file/);
+});
+
 test('configure leaves a module without the status option alone and says so', async t => {
   const root = await server(t, { 'playerbots.conf': 'AiPlayerbot.Enabled = 1\n' });
   const dash = new SquidDashboard({ coa: new CoaCustom({ fetchImpl: null, notify() {} }) });

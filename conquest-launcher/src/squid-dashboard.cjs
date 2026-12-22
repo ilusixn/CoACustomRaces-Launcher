@@ -106,10 +106,14 @@ class SquidDashboard {
   async configure(root) {
     const notes = [];
     const logs = path.join(root, 'Core/Logs').replace(/\\/g, '/');
+    const repack = JSON.parse(await fsp.readFile(path.join(root, 'Settings/repack.json'), 'utf8').catch(() => '{}'));
     const settings = {
       repack: root.replace(/\\/g, '/'),
       coaLog: `${logs}/CoaBots.log`, chatLog: `${logs}/Chat.log`, lootLog: `${logs}/BotLoot.log`, botStatusFile: `${logs}/bot-status.json`,
       crashesDir: path.join(root, 'Core/Crashes').replace(/\\/g, '/'),
+      // The dashboard reads UTF-8, but mysql.exe answers in the console's code page: one accented name broke every page.
+      // The password is not written here: launch() passes it as MYSQL_PWD.
+      mysqlArgs: ['--host=127.0.0.1', `--port=${Number(repack.mysqlPort) || 3306}`, '-uroot', '--default-character-set=utf8mb4'],
       settingsPage: false, gmTools: false, realms: false, webIcons: false
     };
     await fsp.writeFile(path.join(this.dir(root), 'dashboard.json'), JSON.stringify(settings, null, 2));
@@ -140,11 +144,12 @@ class SquidDashboard {
     const python = this.python || path.join(root, 'Runtime/python/python.exe');
     if (!fs.existsSync(python)) throw new Error('The server has no bundled Python (Runtime/python).');
     await this.configure(root).catch(() => {});
+    const { rootPassword = '' } = JSON.parse(await fsp.readFile(path.join(root, 'Settings/database.json'), 'utf8'));
     await this.stop();
     const port = await freePort();
     this.lastError = '';
     let output = '';
-    const child = spawn(python, ['-B', 'squidbots.py'], { cwd: dir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, COA_DASHBOARD_PORT: String(port), PYTHONDONTWRITEBYTECODE: '1', PYTHONIOENCODING: 'utf-8' } });
+    const child = spawn(python, ['-B', 'squidbots.py'], { cwd: dir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MYSQL_PWD: rootPassword, COA_DASHBOARD_PORT: String(port), PYTHONDONTWRITEBYTECODE: '1', PYTHONIOENCODING: 'utf-8' } });
     child.stdout.on('data', d => { output = (output + d).slice(-2000); });
     child.stderr.on('data', d => { output = (output + d).slice(-2000); });
     child.on('exit', () => { if (this.child === child) this.child = null; });
